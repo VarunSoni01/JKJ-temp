@@ -160,7 +160,15 @@
         .wrap {
             /* max-width: 1100px; */
             margin: 0 auto 48px;
-            padding: 28px
+            padding: 28px;
+            overflow: hidden;
+            width: 100%;
+            box-sizing: border-box;
+            padding-top: 0px !important;
+        }
+
+        #campaignsContainer {
+            margin-bottom: 40px;
         }
 
         /* Loader styles */

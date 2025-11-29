@@ -58,7 +58,7 @@
             justify-content: space-between;
             gap: 16px;
             padding: 12px 20px;
-            margin: 28px;
+            margin: 28px auto;
             border-radius: 12px;
             max-width: 1100px;
             background: #fff;
@@ -157,7 +157,7 @@
         .wrap {
             max-width: 1100px;
             margin: 0 auto 48px;
-            padding: 28px
+            padding: 28px;
         }
 
         .container {
@@ -189,6 +189,9 @@
             text-align: center;
             margin-bottom: 30px;
             box-shadow: 0 8px 25px rgba(16, 185, 129, 0.2);
+            overflow: hidden;
+            max-width: 100%;
+            box-sizing: border-box;
         }
 
         .call-box h2 {
@@ -217,6 +220,9 @@
             box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
             transition: transform .18s ease, box-shadow .18s ease;
             letter-spacing: 0.5px;
+            max-width: 100%;
+            box-sizing: border-box;
+            word-break: break-word;
         }
 
         .phone-button:hover {
@@ -396,6 +402,9 @@
             box-shadow: var(--shadow);
             text-align: center;
             transition: transform .18s ease, box-shadow .18s ease;
+            overflow: hidden;
+            max-width: 100%;
+            box-sizing: border-box;
         }
 
         .user-card:hover {
@@ -449,6 +458,9 @@
             box-shadow: 0 8px 20px rgba(255, 150, 50, 0.08);
             transition: transform .18s ease, box-shadow .18s ease;
             font-size: 18px;
+            max-width: 100%;
+            box-sizing: border-box;
+            word-break: break-word;
         }
 
         .user-card-btn:hover {
@@ -497,30 +509,203 @@
             .site-header {
                 flex-direction: column;
                 align-items: flex-start;
+                margin: 15px;
+                padding: 15px;
+            }
+
+            .brand-accent {
+                width: 60px;
+                height: 60px;
+                flex: 0 0 60px;
+            }
+
+            .logo-img {
+                width: 40px;
+                height: 40px;
+            }
+
+            .brand-name {
+                font-size: 16px;
+            }
+
+            .brand-sub {
+                font-size: 11px;
             }
 
             .site-nav {
                 width: 100%;
                 justify-content: flex-start;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+
+            .nav-link {
+                padding: 6px 10px;
+                font-size: 14px;
+            }
+
+            .wrap {
+                padding: 15px;
+                margin-bottom: 30px;
+            }
+
+            .container {
+                padding: 25px 15px;
+            }
+
+            .user-type-section h2 {
+                font-size: 20px;
+            }
+
+            .user-type-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .user-card {
+                padding: 25px 15px;
+            }
+
+            .user-card h3 {
+                font-size: 18px;
+            }
+
+            .user-card p {
+                font-size: 15px;
+            }
+
+            .user-card-btn {
+                font-size: 16px !important;
+                padding: 14px 28px !important;
+                width: 100%;
+            }
+
+            .call-box {
+                padding: 25px 20px;
+            }
+
+            .call-box h2 {
+                font-size: 18px;
+            }
+
+            .call-box p {
+                font-size: 15px;
+            }
+
+            .phone-button {
+                font-size: 18px !important;
+                padding: 14px 28px !important;
+                display: block;
+                text-align: center;
+            }
+
+            .support-hours {
+                font-size: 14px;
+            }
+
+            .info-section {
+                padding: 25px 20px;
+            }
+
+            .info-section h3 {
+                font-size: 20px;
+            }
+
+            .info-section p {
+                font-size: 15px;
+            }
+
+            .info-highlight p {
+                font-size: 16px !important;
+            }
+
+            .feature-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+
+            .feature-item {
+                font-size: 12px;
+                padding: 10px 8px;
+            }
+
+            .step {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                padding: 15px;
+            }
+
+            .step-number {
+                margin-right: 0;
+                margin-bottom: 12px;
+            }
+
+            .divider {
+                margin: 30px 0;
             }
         }
 
         @media (max-width: 576px) {
+            .site-header {
+                margin: 10px;
+                padding: 12px;
+            }
+
             .wrap {
-                padding: 20px;
+                padding: 10px;
+                margin-bottom: 20px;
             }
 
             .container {
-                padding: 30px 20px;
+                padding: 20px 12px;
+            }
+
+            .brand-accent {
+                width: 50px;
+                height: 50px;
+                flex: 0 0 50px;
+            }
+
+            .logo-img {
+                width: 35px;
+                height: 35px;
+            }
+
+            .brand-name {
+                font-size: 14px;
+            }
+
+            .brand-sub {
+                font-size: 10px;
+            }
+
+            .user-type-section p {
+                font-size: 15px !important;
+                padding: 0 10px;
+            }
+
+            .user-card-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 28px;
             }
 
             .call-box h2 {
-                font-size: 20px;
+                font-size: 16px;
             }
 
             .phone-button {
-                font-size: 16px;
-                padding: 12px 24px;
+                font-size: 16px !important;
+                padding: 12px 20px !important;
+            }
+
+            .info-section h3 {
+                font-size: 18px;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
             }
         }
     </style>
