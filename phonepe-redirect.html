@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Redirecting to Payment...</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .loader {
+            text-align: center;
+            color: white;
+        }
+
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        h2 {
+            margin: 0 0 10px;
+            font-weight: 600;
+        }
+
+        p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="loader">
+        <div class="spinner"></div>
+        <h2>Redirecting to Payment Gateway...</h2>
+        <p>Please wait while we redirect you to secure payment page</p>
+    </div>
+    <script>
+        // Get the redirect URL from query parameter
+        const urlParams = new URLSearchParams(window.location.search);
+        const redirectUrl = urlParams.get('url');
+
+        if (redirectUrl) {
+            // Validate it's a PhonePe URL
+            const allowedDomains = ['mercury-uat.phonepe.com', 'mercury.phonepe.com', 'api.phonepe.com', 'api-preprod.phonepe.com'];
+            try {
+                const url = new URL(redirectUrl);
+                if (allowedDomains.includes(url.hostname)) {
+                    // Redirect after a brief moment
+                    setTimeout(() => {
+                        window.location.href = redirectUrl;
+                    }, 500);
+                } else {
+                    document.querySelector('.loader').innerHTML = '<h2 style="color:#ff4444">Invalid URL</h2><p>The redirect URL is not from a trusted domain</p>';
+                }
+            } catch (e) {
+                document.querySelector('.loader').innerHTML = '<h2 style="color:#ff4444">Invalid URL</h2><p>The redirect URL is malformed</p>';
+            }
+        } else {
+            document.querySelector('.loader').innerHTML = '<h2 style="color:#ff4444">Missing URL</h2><p>No redirect URL was provided</p>';
+        }
+    </script>
+</body>
+
+</html>

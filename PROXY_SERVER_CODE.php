@@ -264,8 +264,36 @@ class Phonepe_proxy extends CI_Controller
 
         return $returnUrl;
     }
-}
 
+    /**
+     * GET /phonepe-redirect
+     * Simple redirect endpoint to forward user to PhonePe payment page
+     * This ensures PhonePe sees the redirect coming from the registered domain
+     */
+    public function phonepe_redirect()
+    {
+        $redirectUrl = $this->input->get('url');
+
+        if (empty($redirectUrl)) {
+            show_error('Missing redirect URL', 400);
+            return;
+        }
+
+        // Validate URL is a PhonePe URL
+        $parsedUrl = parse_url($redirectUrl);
+        $allowedHosts = array('mercury-uat.phonepe.com', 'mercury.phonepe.com', 'api.phonepe.com', 'api-preprod.phonepe.com');
+
+        if (!isset($parsedUrl['host']) || !in_array($parsedUrl['host'], $allowedHosts)) {
+            show_error('Invalid redirect URL', 400);
+            return;
+        }
+
+        log_message('debug', 'Proxy: Redirecting user to PhonePe: ' . $redirectUrl);
+
+        // Redirect user to PhonePe
+        redirect($redirectUrl);
+    }
+}
 /**
  * DATABASE TABLE (Optional but recommended)
  * Create this table on your registered domain's database:
