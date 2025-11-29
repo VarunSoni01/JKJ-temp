@@ -38,7 +38,7 @@
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
-            opacity: 0.5;
+            opacity: 0.3;
             z-index: -1;
             pointer-events: none;
         }
@@ -62,7 +62,7 @@
             justify-content: space-between;
             gap: 16px;
             padding: 12px 20px;
-            margin: 18px auto 28px;
+            margin: 28px;
             border-radius: 12px;
             max-width: 1100px;
             width: 100%;
