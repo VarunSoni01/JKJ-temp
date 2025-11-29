@@ -11,6 +11,10 @@ class Phonepe_lib
     protected $token_urls;
     protected $checkout_urls;
     protected $verify_urls;
+    protected $use_proxy;
+    protected $proxy_url;
+    protected $proxy_initiate_endpoint;
+    protected $proxy_callback_endpoint;
 
     public function __construct()
     {
@@ -25,7 +29,13 @@ class Phonepe_lib
         $this->checkout_urls    = $this->CI->config->item('phonepe_checkout_urls', 'phonepe') ?: array();
         $this->verify_urls      = $this->CI->config->item('phonepe_verify_urls', 'phonepe') ?: array();
 
-        log_message('debug', 'PhonePe Config Loaded: env=' . $this->env . ' client_id=' . $this->client_id);
+        // Proxy configuration
+        $this->use_proxy                = $this->CI->config->item('phonepe_use_proxy', 'phonepe') ?: false;
+        $this->proxy_url                = $this->CI->config->item('phonepe_proxy_url', 'phonepe') ?: '';
+        $this->proxy_initiate_endpoint  = $this->CI->config->item('phonepe_proxy_initiate_endpoint', 'phonepe') ?: '/api/phonepe/proxy-initiate';
+        $this->proxy_callback_endpoint  = $this->CI->config->item('phonepe_proxy_callback_endpoint', 'phonepe') ?: '/api/phonepe/proxy-callback';
+
+        log_message('debug', 'PhonePe Config Loaded: env=' . $this->env . ' client_id=' . $this->client_id . ' use_proxy=' . ($this->use_proxy ? 'true' : 'false'));
     }
 
     public function get_token_url()
@@ -87,9 +97,14 @@ class Phonepe_lib
         return array('success' => false, 'error' => 'Failed to get access token', 'response' => $result);
     }
 
-    // Initiate payment with OAuth token
+    // Initiate payment with OAuth token or proxy
     public function initiate_payment($merchantOrderId, $amount, $callbackUrl, $customer = array())
     {
+        // If proxy mode is enabled, forward request to proxy URL
+        if ($this->use_proxy) {
+            return $this->proxy_initiate_payment($merchantOrderId, $amount, $callbackUrl, $customer);
+        }
+
         // Get access token first
         $tokenResult = $this->get_access_token();
 
@@ -182,9 +197,14 @@ class Phonepe_lib
         );
     }
 
-    // Check payment status from PhonePe
+    // Check payment status from PhonePe or proxy
     public function check_status($merchantOrderId)
     {
+        // If proxy mode is enabled, forward request to proxy URL
+        if ($this->use_proxy) {
+            return $this->proxy_check_status($merchantOrderId);
+        }
+
         // Get access token
         $tokenResult = $this->get_access_token();
 
@@ -241,6 +261,124 @@ class Phonepe_lib
                 'response' => array('message' => 'Invalid JSON response')
             );
         }
+
+        return array(
+            'success' => $httpCode === 200 && isset($responseData['orderId']),
+            'http_code' => $httpCode,
+            'response' => $responseData
+        );
+    }
+
+    // Proxy method to initiate payment through registered domain
+    private function proxy_initiate_payment($merchantOrderId, $amount, $callbackUrl, $customer = array())
+    {
+        $proxyUrl = rtrim($this->proxy_url, '/') . $this->proxy_initiate_endpoint;
+
+        log_message('debug', 'Using proxy mode for payment initiation: ' . $proxyUrl);
+
+        // Prepare data to send to proxy
+        $postData = array(
+            'merchantOrderId' => $merchantOrderId,
+            'amount' => $amount,
+            'callbackUrl' => $callbackUrl,
+            'customer' => $customer,
+            'returnUrl' => site_url('api/phonepe/callback') // Where proxy should redirect back
+        );
+
+        $jsonData = json_encode($postData);
+        log_message('debug', 'Proxy Payment Data: ' . $jsonData);
+
+        $ch = curl_init();
+        curl_setopt_array($ch, array(
+            CURLOPT_URL => $proxyUrl,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => $jsonData,
+            CURLOPT_HTTPHEADER => array(
+                'Content-Type: application/json',
+                'X-Source-Domain: ' . $_SERVER['HTTP_HOST']
+            ),
+            CURLOPT_SSL_VERIFYPEER => false,
+            CURLOPT_SSL_VERIFYHOST => false,
+            CURLOPT_TIMEOUT => 30
+        ));
+
+        $response = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $error = curl_error($ch);
+        curl_close($ch);
+
+        if ($error) {
+            log_message('error', 'Proxy Payment Error: ' . $error);
+            return array(
+                'success' => false,
+                'error' => 'Proxy connection error: ' . $error,
+                'http_code' => 0
+            );
+        }
+
+        log_message('debug', 'Proxy Payment Response (' . $httpCode . '): ' . $response);
+
+        $responseData = json_decode($response, true);
+
+        // Proxy returns: {success: true, http_code: 200, response: {orderId, redirectUrl, ...}}
+        // We need to extract the actual PhonePe response from inside
+        if ($httpCode === 200 && isset($responseData['response'])) {
+            // Return the nested PhonePe response directly
+            return array(
+                'success' => isset($responseData['success']) ? $responseData['success'] : true,
+                'http_code' => isset($responseData['http_code']) ? $responseData['http_code'] : $httpCode,
+                'response' => $responseData['response'],
+                'raw_response' => $response
+            );
+        }
+
+        return array(
+            'success' => $httpCode === 200,
+            'http_code' => $httpCode,
+            'response' => $responseData,
+            'raw_response' => $response
+        );
+    }
+
+    // Proxy method to check status through registered domain
+    private function proxy_check_status($merchantOrderId)
+    {
+        $proxyUrl = rtrim($this->proxy_url, '/') . $this->proxy_callback_endpoint;
+        $statusUrl = $proxyUrl . '?merchantOrderId=' . urlencode($merchantOrderId);
+
+        log_message('debug', 'Using proxy mode for status check: ' . $statusUrl);
+
+        $ch = curl_init();
+        curl_setopt_array($ch, array(
+            CURLOPT_URL => $statusUrl,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CUSTOMREQUEST => 'GET',
+            CURLOPT_HTTPHEADER => array(
+                'Content-Type: application/json',
+                'X-Source-Domain: ' . $_SERVER['HTTP_HOST']
+            ),
+            CURLOPT_SSL_VERIFYPEER => false,
+            CURLOPT_SSL_VERIFYHOST => false,
+            CURLOPT_TIMEOUT => 30
+        ));
+
+        $response = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $error = curl_error($ch);
+        curl_close($ch);
+
+        if ($error) {
+            log_message('error', 'Proxy Status Check Error: ' . $error);
+            return array(
+                'success' => false,
+                'error' => 'Proxy connection error: ' . $error
+            );
+        }
+
+        log_message('debug', 'Proxy Status Response (' . $httpCode . '): ' . $response);
+
+        $responseData = json_decode($response, true);
 
         return array(
             'success' => $httpCode === 200 && isset($responseData['orderId']),

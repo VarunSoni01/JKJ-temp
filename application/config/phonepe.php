@@ -35,3 +35,14 @@ $config['phonepe_verify_urls'] = array(
     'sandbox' => 'https://api-preprod.phonepe.com/apis/pg-sandbox/checkout/v2/status',
     'production' => 'https://api.phonepe.com/apis/pg/checkout/v2/status'
 );
+
+// Proxy Mode Configuration
+// Set to true to use proxy URL (registered domain) for payment processing
+$config['phonepe_use_proxy'] = true;
+
+// The registered domain URL that will handle PhonePe API calls
+$config['phonepe_proxy_url'] = 'http://localhost/parinayparichay'; // Replace with actual registered URL
+
+// Proxy endpoints
+$config['phonepe_proxy_initiate_endpoint'] = '/api/phonepe/proxy-initiate';
+$config['phonepe_proxy_callback_endpoint'] = '/api/phonepe/proxy-callback';
