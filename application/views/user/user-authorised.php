@@ -565,9 +565,9 @@
                     usedAt: firebase.firestore.FieldValue.serverTimestamp()
                 });
 
-                await userDoc.ref.update({
-                    last_update: firebase.firestore.FieldValue.serverTimestamp()
-                });
+                // await userDoc.ref.update({
+                //     last_update: firebase.firestore.FieldValue.serverTimestamp()
+                // });
 
                 try {
                     const apiUrl = '<?php echo base_url('update-user-token'); ?>';
