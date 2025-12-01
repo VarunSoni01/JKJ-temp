@@ -53,6 +53,10 @@
             background: linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 100%);
         }
 
+        .brand-sub {
+            display: none;
+        }
+
         /* Header */
         .site-header {
             display: flex;
@@ -287,7 +291,7 @@
             </div>
         </div>
         <nav class="site-nav">
-            <a href="<?php echo site_url(); ?>" class="nav-link">Home</a>
+            <a href="<?php echo site_url(); ?>" class="nav-link nav-active">Home</a>
             <a href="<?php echo site_url('plans'); ?>" class="nav-link">Plans</a>
             <!-- <a href="#" class="nav-link">About</a> -->
         </nav>
